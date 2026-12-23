@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Verificar documento · V8 Assinaturas</title>
+<meta name="description" content="Confira se um PDF assinado pela V8 Assinaturas é original e veja quem assinou.">
+<link rel="icon" href="../../assets/v8-logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assin.css">
+<style>
+.drop{border:2px dashed #3a3a42;border-radius:14px;padding:30px 16px;text-align:center;cursor:pointer;color:var(--mu)}
+.drop.on{border-color:var(--or)}
+.drop b{display:block;color:var(--tx);font-size:16px;margin-bottom:4px}
+.res{border-radius:14px;padding:18px;margin-top:16px;border:1px solid var(--line)}
+.res.ok{border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.06)}
+.res.no{border-color:rgba(248,113,113,.5);background:rgba(248,113,113,.06)}
+.res h2{margin:0 0 6px}
+.sg{padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.sg b{display:block}
+.sg small{color:var(--mu)}
+</style>
+</head>
+<body>
+<div class="wrap" style="max-width:640px">
+  <div class="top"><img src="../../assets/v8-logo.png" alt="V8"><span class="marca">Assinaturas</span><nav><a href="../app/">Enviar documentos</a></nav></div>
+  <h1>Verificar documento</h1>
+  <p class="sub">Escolha o PDF. Ele é conferido aqui no seu aparelho: só o código (SHA-256) é comparado com o nosso registro.</p>
+  <div class="drop" id="drop"><b>Toque para escolher o PDF</b>ou arraste o arquivo para cá</div>
+  <input type="file" id="arq" accept="application/pdf,.pdf" class="hidden">
+  <div id="out"></div>
+</div>
+<script>
+(function(){
+  var API='https://hmnhcinkmfwtutkbxejb.supabase.co/functions/v1/v8-assinar/verificar';
+  var KEY='sb_publishable_U-B2cBm468M1lHoGZIzSnA_lmBsWe1S';
+  var $=function(id){return document.getElementById(id)};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function dt(iso){return iso?new Date(iso).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):''}
+  $('drop').onclick=function(){$('arq').click()};
+  ['dragover','dragenter'].forEach(function(e){$('drop').addEventListener(e,function(ev){ev.preventDefault();$('drop').classList.add('on')})});
+  ['dragleave','drop'].forEach(function(e){$('drop').addEventListener(e,function(ev){ev.preventDefault();$('drop').classList.remove('on')})});
+  $('drop').addEventListener('drop',function(e){if(e.dataTransfer.files[0])verificar(e.dataTransfer.files[0])});
+  $('arq').onchange=function(){if(this.files[0])verificar(this.files[0]);this.value=''};
+  function verificar(f){
+    if(f.size>12*1024*1024){$('out').innerHTML='<div class="res no"><h2>Arquivo grande demais</h2><p class="sub" style="margin:0">Até 10 MB.</p></div>';return}
+    $('out').innerHTML='<div class="load">Conferindo '+esc(f.name)+'…</div>';
+    f.arrayBuffer().then(function(buf){return crypto.subtle.digest('SHA-256',buf)}).then(function(h){var hx=Array.from(new Uint8Array(h)).map(function(x){return x.toString(16).padStart(2,'0')}).join('');
+      return fetch(API,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({sha256:hx})})})
+    .then(function(r){return r.json()}).then(function(r){
+      if(r.erro){$('out').innerHTML='<div class="res no"><h2>Não foi possível conferir</h2><p class="sub" style="margin:0">'+esc(r.erro)+'</p></div>';return}
+      if(!r.encontrado){$('out').innerHTML='<div class="res no"><h2>Documento não encontrado</h2><p class="sub">Este arquivo não confere com nenhum documento registrado. Ele pode ter sido alterado depois da assinatura, ou não foi assinado pela V8 Assinaturas.</p><div class="hash">SHA-256: '+esc(r.sha256)+'</div></div>';return}
+      var d=r.doc, fim=r.tipo==='assinado';
+      var tit=fim?'Documento original e íntegro ✓':'Esta é a versão sem assinaturas';
+      var txt=fim?'Este é exatamente o PDF gerado ao fim das assinaturas. Nada foi alterado.':'O arquivo confere com o original enviado para assinatura, antes das assinaturas. '+(d.status==='concluido'?'A via assinada já existe.':'Ainda falta assinatura.');
+      $('out').innerHTML='<div class="res '+(fim?'ok':'')+'"><h2>'+tit+'</h2><p class="sub">'+txt+'</p>'+
+        '<p style="margin:0 0 4px"><b>'+esc(d.titulo)+'</b></p><p class="sub" style="font-size:13px">'+(d.enviado_por?'Enviado por '+esc(d.enviado_por)+' · ':'')+'criado em '+dt(d.criado_em)+(d.concluido_em?' · concluído em '+dt(d.concluido_em):'')+'</p>'+
+        r.signatarios.map(function(s){return '<div class="sg"><b>'+esc(s.nome)+'</b><small>'+esc(s.papel)+(s.empresa?' · '+esc(s.empresa)+(s.cnpj?' ('+esc(s.cnpj)+')':''):'')+(s.cpf?' · CPF '+esc(s.cpf):'')+' · '+(s.status==='assinado'?'assinou em '+dt(s.assinado_em):'ainda não assinou')+'</small></div>'}).join('')+
+        '<div class="hash" style="margin-top:10px">SHA-256: '+esc(r.sha256)+'</div></div>'})
+    .catch(function(){$('out').innerHTML='<div class="res no"><h2>Sem conexão</h2><p class="sub" style="margin:0">Tente de novo.</p></div>'})}
+})();
+</script>
+</body>
+</html>

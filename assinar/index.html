@@ -66,6 +66,7 @@ input:focus{border-color:var(--or)}
   <main id="app" class="hidden">
     <h1 id="titulo"></h1>
     <p class="sub" id="sub"></p>
+    <div class="card hidden" id="cardMsg" style="border-left:3px solid var(--or)"><p class="sub" style="margin:0 0 4px;font-size:13px" id="msgDe"></p><p id="msgTx" style="margin:0;white-space:pre-wrap"></p></div>
 
     <section class="card ok-box hidden" id="cardOk">
       <div class="ic">✓</div>
@@ -97,6 +98,7 @@ input:focus{border-color:var(--or)}
         <label>Sua assinatura</label>
         <div class="pad"><canvas id="pad"></canvas><div class="hint"></div><div class="ph" id="ph">Assine aqui com o dedo ou o mouse</div></div>
         <div class="row"><span style="color:var(--mu);font-size:13px">Desenhe como no papel</span><button type="button" class="lnk" id="limpar">Limpar</button></div>
+        <label class="ck hidden" id="ckPoderes"><input type="checkbox" id="poderes"><span id="poderesTx"></span></label>
         <label class="ck"><input type="checkbox" id="aceite"><span>Li o documento inteiro e concordo com todos os termos. Reconheço esta assinatura eletrônica como válida.</span></label>
         <button class="btn" id="btn" type="submit">Assinar documento</button>
         <div class="msg" id="msg" role="alert"></div>
@@ -110,7 +112,9 @@ input:focus{border-color:var(--or)}
       <div class="hash" id="hash"></div>
       <p class="sub hidden" style="margin:10px 0 6px;font-size:13px" id="hashFinalTit">Código SHA-256 do documento assinado:</p>
       <div class="hash" id="hashFinal"></div>
+      <p class="sub" style="margin:12px 0 0;font-size:13px">Recebeu uma via? <a href="verificar/">Verifique se é original</a>.</p>
     </section>
+    <p class="sub" style="text-align:center;font-size:13px">Quer enviar seus contratos assim? <a href="app/">Conheça a V8 Assinaturas</a></p>
   </main>
 </div>
 
@@ -186,7 +190,10 @@ input:focus{border-color:var(--or)}
     if(r.erro)return falha(r.erro);
     $('load').classList.add('hidden');$('app').classList.remove('hidden');
     $('titulo').textContent=r.doc.titulo;
-    $('sub').textContent='Olá, '+r.eu.nome.split(' ')[0]+'. Leia o documento e assine no fim da página.';
+    $('sub').textContent='Olá, '+r.eu.nome.split(' ')[0]+'. '+(r.doc.enviado_por?r.doc.enviado_por+' enviou este documento para você assinar. ':'')+'Leia e assine no fim da página.';
+    if(r.doc.mensagem){$('cardMsg').classList.remove('hidden');$('msgDe').textContent='Mensagem de '+(r.doc.enviado_por||'quem enviou');$('msgTx').textContent=r.doc.mensagem}
+    if(r.eu.tipo==='PJ'){$('ckPoderes').classList.remove('hidden');$('poderesTx').textContent='Assino em nome de '+(r.eu.empresa||'empresa')+(r.eu.cnpj?' (CNPJ '+r.eu.cnpj+')':'')+' e declaro ter poderes para representá-la.'}
+    if(r.doc.status==='cancelado'&&r.eu.status!=='assinado'){$('cardForm').classList.add('hidden');$('sub').textContent='Este documento foi cancelado por quem enviou. Não é mais possível assinar.'}
     renderSigs(r.signatarios,r.eu);
     $('hash').textContent=r.doc.sha256;
     var pdfUrl=API+'?t='+encodeURIComponent(T)+'&pdf=1';
@@ -197,12 +204,12 @@ input:focus{border-color:var(--or)}
       $('sub').textContent='Você já assinou este documento em '+dt(r.eu.assinado_em)+'.';
       if(r.doc.status==='concluido'){$('okTx').textContent='Todas as partes assinaram.';mostrarFinal(r.doc,API+'?t='+encodeURIComponent(T)+'&final=1')}
       else $('okTx').textContent='Assim que todos assinarem, a via assinada fica disponível neste mesmo link.';
-    } else {
-      $('nome').value=r.eu.nome; iniciarForm();
+    } else if(r.doc.status!=='cancelado') {
+      $('nome').value=r.eu.nome; iniciarForm(r.eu);
     }
   }).catch(function(){falha('Sem conexão. Tente de novo.')});
 
-  function iniciarForm(){
+  function iniciarForm(eu){
     var cv=$('pad'), ctx, desenhou=false, ultimo=null, minX, minY, maxX, maxY;
     function tam(){var r=cv.getBoundingClientRect(), d=window.devicePixelRatio||1; var img=desenhou?cv.toDataURL():null;
       cv.width=r.width*d;cv.height=r.height*d;ctx=cv.getContext('2d');ctx.scale(d,d);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#0b1f66';ctx.lineWidth=2.4;
@@ -226,9 +233,10 @@ input:focus{border-color:var(--or)}
       if(nome.split(/\s+/).length<2)return m.textContent='Digite seu nome completo.';
       if(cpf.length!==11)return m.textContent='Digite seu CPF com os 11 números.';
       if(!desenhou||(maxX-minX)<25)return m.textContent='Desenhe sua assinatura no quadro branco.';
+      if(eu.tipo==='PJ'&&!$('poderes').checked)return m.textContent='Confirme que tem poderes para assinar pela empresa.';
       if(!$('aceite').checked)return m.textContent='Marque que leu e concorda com o documento.';
       m.textContent='';var b=$('btn');b.disabled=true;b.textContent='Assinando…';
-      fetch(API,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},H),body:JSON.stringify({t:T,nome:nome,cpf:cpf,email:$('email').value.trim(),assinatura:recorte(),aceite:true})})
+      fetch(API,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},H),body:JSON.stringify({t:T,nome:nome,cpf:cpf,email:$('email').value.trim(),assinatura:recorte(),aceite:true,poderes:eu.tipo==='PJ'&&$('poderes').checked})})
       .then(function(r){return r.json()}).then(function(r){
         if(r.erro){b.disabled=false;b.textContent='Assinar documento';m.textContent=r.erro;return}
         $('cardForm').classList.add('hidden');$('cardOk').classList.remove('hidden');

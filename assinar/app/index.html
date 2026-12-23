@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>V8 Assinaturas</title>
+<meta name="description" content="Envie contratos para assinatura eletrônica com registro de CPF, IP, data e hora. Simples, pelo celular.">
+<link rel="icon" href="../../assets/v8-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assin.css">
+<style>
+.hero{padding:6px 0 10px}
+.hero p{color:var(--mu);font-size:16px;margin:0 0 16px;max-width:560px}
+.vant{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 22px}
+.vant div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13.5px;color:var(--mu)}
+.vant b{display:block;color:var(--tx);font-size:14px;margin-bottom:2px}
+@media(max-width:600px){.vant{grid-template-columns:1fr}}
+.auth{max-width:460px}
+.drop{border:2px dashed #3a3a42;border-radius:14px;padding:28px 16px;text-align:center;cursor:pointer;color:var(--mu)}
+.drop.on{border-color:var(--or);background:rgba(255,106,0,.05)}
+.drop b{display:block;color:var(--tx);font-size:16px;margin-bottom:4px}
+.achados{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.achado{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;cursor:pointer;color:var(--tx);text-align:left}
+.achado small{display:block;color:var(--mu)}
+.achado:hover{border-color:var(--or)}
+.sigc{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;background:#111114}
+.sigc .cab{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.sigc .cab b{font-size:14px}
+.pags{display:grid;gap:12px;background:#2a2a30;border-radius:10px;padding:10px;max-height:75vh;overflow:auto}
+.pg{position:relative;background:#fff;border-radius:4px}
+.pg canvas{display:block;width:100%;height:auto;border-radius:4px}
+.pg .num{position:absolute;top:6px;right:8px;font-size:11px;color:#666;background:rgba(255,255,255,.85);padding:1px 6px;border-radius:6px}
+.pg.mira{cursor:crosshair;outline:2px solid var(--or)}
+.mk{position:absolute;border:2px dashed var(--or);background:rgba(255,106,0,.12);color:#b34700;font:700 11px Inter,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:4px;pointer-events:none;padding:2px;line-height:1.15}
+.poschips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.poschips button{background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:99px;padding:7px 12px;font:600 13px Inter,sans-serif;cursor:pointer}
+.poschips button.on{border-color:var(--or);color:var(--or)}
+.poschips button .ok{color:var(--ok)}
+.link-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+.link-row b{display:block}
+.link-row small{color:var(--mu)}
+.link-row .acoes{display:flex;gap:8px;flex-wrap:wrap}
+.ev{font-size:13.5px;color:var(--mu);padding:6px 0;border-bottom:1px solid var(--line)}
+.ev:last-child{border:0}
+.ev b{color:var(--tx);font-weight:600}
+.barra{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.passo{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.passo>span{width:26px;height:26px;border-radius:50%;background:var(--or);color:#0a0a0b;font:700 14px Outfit,sans-serif;display:grid;place-items:center;flex:none}
+.passo h2{margin:0}
+.ck{display:flex;gap:10px;align-items:center;font-weight:500;margin:12px 0 0;cursor:pointer}
+.ck input{width:20px;height:20px;margin:0;accent-color:var(--or);flex:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <img src="../../assets/v8-logo.png" alt="V8"><span class="marca">Assinaturas</span>
+    <nav id="nav" class="hidden"><a href="#painel" data-r="painel">Documentos</a><a href="#novo" data-r="novo">Enviar</a><a href="#perfil" data-r="perfil">Conta</a></nav>
+  </div>
+  <div id="load" class="load">Carregando…</div>
+
+  <!-- ENTRAR / CRIAR CONTA -->
+  <section id="v-entrar" class="hidden">
+    <div class="hero">
+      <h1>Contratos assinados pelo celular, em minutos</h1>
+      <p>Suba o PDF, informe quem assina e mande o link pelo WhatsApp. Cada pessoa confirma nome e CPF e assina com o dedo. No fim, você recebe o documento com o registro completo.</p>
+    </div>
+    <div class="vant">
+      <div><b>Registro completo</b>CPF, data, hora, IP e dispositivo de cada assinatura.</div>
+      <div><b>Entre empresas</b>Indique quem assina por qual empresa e CNPJ.</div>
+      <div><b>Verificável</b>Qualquer pessoa confere se o PDF é original.</div>
+    </div>
+    <div class="card auth">
+      <div class="seg" style="margin-bottom:14px"><button type="button" class="on" data-modo="entrar">Entrar</button><button type="button" data-modo="criar">Criar conta</button></div>
+      <form id="f-auth" novalidate>
+        <div id="so-criar" class="hidden">
+          <label for="a-nome">Seu nome completo</label><input id="a-nome" autocomplete="name">
+          <label for="a-cnpj">CNPJ da empresa <span style="color:var(--mu);font-weight:500">(opcional)</span></label><input id="a-cnpj" inputmode="numeric" placeholder="00.000.000/0000-00">
+          <label for="a-razao">Razão social</label><input id="a-razao" autocomplete="organization">
+        </div>
+        <label for="a-email">E-mail</label><input id="a-email" type="email" autocomplete="email">
+        <label for="a-senha">Senha</label><input id="a-senha" type="password" autocomplete="current-password">
+        <button class="btn full" id="b-auth" type="submit" style="margin-top:16px">Entrar</button>
+        <div class="msg err" id="m-auth"></div>
+      </form>
+    </div>
+    <p class="sub" style="font-size:13px">Recebeu um PDF assinado? <a href="../verificar/">Verifique se é original</a>.</p>
+  </section>
+
+  <!-- PAINEL -->
+  <section id="v-painel" class="hidden">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+      <div><h1>Documentos</h1><p class="sub" id="p-sub" style="margin:0"></p></div>
+      <a class="btn" href="#novo">+ Enviar documento</a>
+    </div>
+    <div class="lista" id="p-lista"></div>
+  </section>
+
+  <!-- NOVO -->
+  <section id="v-novo" class="hidden">
+    <h1>Enviar documento para assinatura</h1>
+    <p class="sub">Leva 2 minutos. Só PDF, até 10 MB.</p>
+
+    <div class="card">
+      <div class="passo"><span>1</span><h2>Documento</h2></div>
+      <div class="drop" id="drop"><b>Toque para escolher o PDF</b>ou arraste o arquivo para cá</div>
+      <input type="file" id="arq" accept="application/pdf,.pdf" class="hidden">
+      <div id="arq-ok" class="hidden">
+        <label for="n-titulo">Nome do documento</label><input id="n-titulo">
+        <div id="achados-box" class="hidden"><label style="margin-top:14px">Encontrei no documento <span style="color:var(--mu);font-weight:500">(toque para adicionar como quem assina)</span></label><div class="achados" id="achados"></div></div>
+        <button type="button" class="lnk mu" id="trocar" style="margin-top:8px">Trocar arquivo</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="passo"><span>2</span><h2>Seus dados (quem envia)</h2></div>
+      <div class="grid2">
+        <div class="campo"><label for="r-nome">Seu nome completo</label><input id="r-nome"></div>
+        <div class="campo"><label for="r-cnpj">CNPJ da sua empresa</label><input id="r-cnpj" inputmode="numeric" placeholder="opcional"></div>
+      </div>
+      <label for="r-razao">Razão social</label><input id="r-razao" placeholder="opcional">
+      <label class="ck"><input type="checkbox" id="r-assina" checked> Eu também assino este documento</label>
+      <div id="r-papel-box"><label for="r-papel">Assino como</label><select id="r-papel"></select></div>
+    </div>
+
+    <div class="card">
+      <div class="passo"><span>3</span><h2>Quem mais assina</h2></div>
+      <div id="sigs"></div>
+      <button type="button" class="btn sec peq" id="add-sig">+ Adicionar pessoa</button>
+    </div>
+
+    <div class="card" id="pos-card">
+      <div class="passo"><span>4</span><h2>Onde cada assinatura aparece <span style="color:var(--mu);font-weight:500;font-size:14px">(opcional)</span></h2></div>
+      <p class="sub" style="margin-bottom:10px;font-size:14px">Escolha a pessoa e toque no lugar da página. Se pular, as assinaturas ficam na página de registro no fim do PDF.</p>
+      <div class="poschips" id="poschips"></div>
+      <div class="pags" id="pags"><div class="load" style="padding:16px">Escolha o PDF no passo 1.</div></div>
+    </div>
+
+    <div class="card">
+      <div class="passo"><span>5</span><h2>Mensagem <span style="color:var(--mu);font-weight:500;font-size:14px">(opcional)</span></h2></div>
+      <textarea id="n-msg" maxlength="500" placeholder="Ex.: Segue o contrato conforme combinamos na reunião."></textarea>
+      <button class="btn full" id="enviar" type="button" style="margin-top:16px">Gerar links de assinatura</button>
+      <div class="msg err" id="m-novo"></div>
+    </div>
+  </section>
+
+  <!-- DETALHE -->
+  <section id="v-doc" class="hidden">
+    <a href="#painel" class="lnk mu">← Documentos</a>
+    <h1 id="d-tit" style="margin-top:6px"></h1>
+    <p class="sub" id="d-sub"></p>
+    <div class="card" id="d-novo" class="hidden"></div>
+    <div class="card"><h2>Quem assina</h2><div id="d-sigs"></div></div>
+    <div class="barra" id="d-acoes"></div>
+    <div class="card"><h2>Histórico</h2><div id="d-ev"></div></div>
+    <div class="card"><h2>Autenticidade</h2><p class="sub" style="margin:0 0 4px;font-size:13px">SHA-256 do original</p><div class="hash" id="d-hash"></div><div id="d-hashf"></div></div>
+  </section>
+
+  <!-- PERFIL -->
+  <section id="v-perfil" class="hidden">
+    <h1>Sua conta</h1>
+    <p class="sub" id="pf-email"></p>
+    <form class="card" id="f-perfil" novalidate>
+      <div class="grid2">
+        <div class="campo"><label for="pf-nome">Nome completo</label><input id="pf-nome"></div>
+        <div class="campo"><label for="pf-cpf">CPF</label><input id="pf-cpf" inputmode="numeric"></div>
+        <div class="campo"><label for="pf-cnpj">CNPJ da empresa</label><input id="pf-cnpj" inputmode="numeric"></div>
+        <div class="campo"><label for="pf-tel">WhatsApp</label><input id="pf-tel" inputmode="tel"></div>
+      </div>
+      <label for="pf-razao">Razão social</label><input id="pf-razao">
+      <button class="btn" type="submit" style="margin-top:16px">Salvar</button>
+      <div class="msg" id="m-perfil"></div>
+    </form>
+    <button class="btn sec" id="sair" type="button">Sair da conta</button>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+(function(){
+  var API='https://hmnhcinkmfwtutkbxejb.supabase.co/functions/v1/v8-assinar';
+  var KEY='sb_publishable_U-B2cBm468M1lHoGZIzSnA_lmBsWe1S';
+  var BASE=location.origin+location.pathname.replace(/app\/?(index\.html)?$/,'');
+  var PAPEIS=['Contratante','Contratada','Parte','Testemunha','Fiador','Avalista','Interveniente','Outro'];
+  var $=function(id){return document.getElementById(id)};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function dt(iso){return iso?new Date(iso).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):''}
+  function so(s){return String(s||'').replace(/\D/g,'')}
+  function fCnpj(v){var d=so(v).slice(0,14);return d.replace(/^(\d{2})(\d)/,'$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d)/,'.$1/$2').replace(/(\d{4})(\d)/,'$1-$2')}
+  function fCpf(v){var d=so(v).slice(0,11);return d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})\.(\d{3})(\d)/,'$1.$2.$3').replace(/(\d{3})\.(\d{3})\.(\d{3})(\d)/,'$1.$2.$3-$4')}
+  function cpfOk(c){var d=so(c);if(d.length!==11||/^(\d)\1{10}$/.test(d))return false;for(var n=9;n<=10;n++){var s=0;for(var i=0;i<n;i++)s+=+d[i]*(n+1-i);if(((s*10)%11)%10!==+d[n])return false}return true}
+  function cnpjOk(c){var d=so(c);if(d.length!==14||/^(\d)\1{13}$/.test(d))return false;function k(n){var w=n===12?[5,4,3,2,9,8,7,6,5,4,3,2]:[6,5,4,3,2,9,8,7,6,5,4,3,2],s=0;for(var i=0;i<n;i++)s+=+d[i]*w[i];var r=s%11;return r<2?0:11-r}return k(12)===+d[12]&&k(13)===+d[13]}
+  function mascara(el,f){el.addEventListener('input',function(){el.value=f(el.value)})}
+  var ses=null; try{ses=localStorage.getItem('v8assin_sessao')}catch(e){}
+  var conta=null;
+  function H(extra){var h={apikey:KEY,Authorization:'Bearer '+KEY};if(ses)h['x-v8-sessao']=ses;return Object.assign(h,extra||{})}
+  function api(path,opt){opt=opt||{};return fetch(API+path,{method:opt.method||'GET',headers:H(opt.json!==undefined?{'Content-Type':'application/json'}:{}),body:opt.json!==undefined?JSON.stringify(opt.json):undefined})
+    .then(function(r){return r.json().catch(function(){return{erro:'Resposta inválida do servidor.'}}).then(function(j){if(r.status===401&&ses&&path.indexOf('/conta/entrar')<0){sair(true)}return j})})}
+  function baixar(path,nome,btn){var t=btn.textContent;btn.textContent='Baixando…';fetch(API+path,{headers:H()}).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nome;document.body.appendChild(a);a.click();a.remove();btn.textContent=t}).catch(function(){btn.textContent='Tente de novo'})}
+  function copiar(txt,btn){(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){var t=btn.textContent;btn.textContent='Copiado ✓';setTimeout(function(){btn.textContent=t},1800)},function(){prompt('Copie o link:',txt)})}
+  function zap(nome,contato,titulo,link){var rem=(conta&&(conta.razao||conta.nome))||'';
+    var m='Olá, '+String(nome||'').split(' ')[0]+'! '+(rem?rem+' enviou':'Segue')+' o documento "'+titulo+'" para você assinar eletronicamente pela V8 Assinaturas. É rápido e pelo celular:\n'+link;
+    var d=so(contato);if(d.length>=10&&d.length<=11)d='55'+d;return 'https://wa.me/'+(d.length>=12&&d.length<=13?d:'')+'?text='+encodeURIComponent(m)}
+  function linkDe(token){return BASE+'?t='+token}
+
+  // ---------- roteamento ----------
+  var VIEWS=['entrar','painel','novo','doc','perfil'];
+  function mostrar(v){VIEWS.forEach(function(x){$('v-'+x).classList.toggle('hidden',x!==v)});$('load').classList.add('hidden');
+    Array.prototype.forEach.call(document.querySelectorAll('#nav a'),function(a){a.classList.toggle('on',a.dataset.r===v)});window.scrollTo(0,0)}
+  function rotear(){var h=location.hash.replace('#','')||'painel';
+    if(!ses||!conta){$('nav').classList.add('hidden');mostrar('entrar');return}
+    $('nav').classList.remove('hidden');
+    if(h==='novo'){abrirNovo()}
+    else if(h.indexOf('doc/')===0){abrirDoc(h.slice(4))}
+    else if(h==='perfil'){abrirPerfil()}
+    else{abrirPainel()}}
+  window.addEventListener('hashchange',rotear);
+  function sair(expirou){if(ses)fetch(API+'/conta/sair',{method:'POST',headers:H()}).catch(function(){});ses=null;conta=null;try{localStorage.removeItem('v8assin_sessao')}catch(e){}
+    if(expirou)$('m-auth').textContent='Sua sessão expirou. Entre de novo.';location.hash='';rotear()}
+
+  // ---------- entrar ----------
+  var modo='entrar';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-modo]'),function(b){b.onclick=function(){modo=b.dataset.modo;
+    document.querySelectorAll('[data-modo]').forEach(function(x){x.classList.toggle('on',x===b)});
+    $('so-criar').classList.toggle('hidden',modo!=='criar');$('b-auth').textContent=modo==='criar'?'Criar conta grátis':'Entrar';
+    $('a-senha').setAttribute('autocomplete',modo==='criar'?'new-password':'current-password');$('a-senha').placeholder=modo==='criar'?'Mínimo de 8 caracteres':'';$('m-auth').textContent=''}});
+  mascara($('a-cnpj'),fCnpj);
+  $('a-cnpj').addEventListener('input',function(){buscaCnpj(this.value,function(r){if(r&&!$('a-razao').value)$('a-razao').value=r})});
+  $('f-auth').addEventListener('submit',function(e){e.preventDefault();var m=$('m-auth');m.textContent='';
+    var body={email:$('a-email').value.trim(),senha:$('a-senha').value};
+    if(modo==='criar'){body.nome=$('a-nome').value.trim();body.cnpj=so($('a-cnpj').value);body.razao=$('a-razao').value.trim();
+      if(body.nome.split(/\s+/).length<2)return m.textContent='Digite seu nome completo.';
+      if(body.cnpj&&!cnpjOk(body.cnpj))return m.textContent='CNPJ inválido.';
+      if(body.senha.length<8)return m.textContent='A senha precisa ter pelo menos 8 caracteres.'}
+    var b=$('b-auth'),t=b.textContent;b.disabled=true;b.textContent='Aguarde…';
+    api(modo==='criar'?'/conta/criar':'/conta/entrar',{method:'POST',json:body}).then(function(r){b.disabled=false;b.textContent=t;
+      if(r.erro)return m.textContent=r.erro;ses=r.sessao;conta=r.conta;try{localStorage.setItem('v8assin_sessao',ses)}catch(e){}
+      location.hash=modo==='criar'?'novo':'painel';rotear()}).catch(function(){b.disabled=false;b.textContent=t;m.textContent='Sem conexão. Tente de novo.'})});
+
+  // ---------- consulta pública de CNPJ (preenche a razão social) ----------
+  var cacheCnpj={};
+  function buscaCnpj(v,cb){var d=so(v);if(d.length!==14||!cnpjOk(d))return;if(d in cacheCnpj)return cb(cacheCnpj[d]);
+    fetch('https://brasilapi.com.br/api/cnpj/v1/'+d).then(function(r){return r.ok?r.json():null}).then(function(j){cacheCnpj[d]=j&&j.razao_social||null;cb(cacheCnpj[d])}).catch(function(){})}
+
+  // ---------- painel ----------
+  var ST={pendente:['Aguardando',''],parcial:['Em andamento','parc'],concluido:['Concluído','ok'],cancelado:['Cancelado','can']};
+  function abrirPainel(){mostrar('painel');$('p-lista').innerHTML='<div class="load">Carregando…</div>';$('p-sub').textContent=conta.razao||conta.nome;
+    api('/docs').then(function(r){if(r.erro)return $('p-lista').innerHTML='<div class="vazio">'+esc(r.erro)+'</div>';
+      if(!r.docs.length)return $('p-lista').innerHTML='<div class="vazio">Nenhum documento ainda.<br><a href="#novo">Envie o primeiro</a></div>';
+      $('p-lista').innerHTML=r.docs.map(function(d){var n=d.signatarios.filter(function(s){return s.status==='assinado'}).length,st=ST[d.status]||[d.status,''];
+        return '<a class="item" href="#doc/'+d.id+'"><div><b>'+esc(d.titulo)+'</b><small>'+dt(d.criado_em)+' · '+n+' de '+d.signatarios.length+' assinaram</small></div><span class="chip '+st[1]+'">'+st[0]+'</span></a>'}).join('')})}
+
+  // ---------- perfil ----------
+  ['pf-cnpj'].forEach(function(i){mascara($(i),fCnpj)});mascara($('pf-cpf'),fCpf);
+  $('pf-cnpj').addEventListener('input',function(){buscaCnpj(this.value,function(r){if(r&&!$('pf-razao').value)$('pf-razao').value=r})});
+  function abrirPerfil(){mostrar('perfil');$('pf-email').textContent=conta.email;$('pf-nome').value=conta.nome||'';$('pf-cpf').value=fCpf(conta.cpf||'');$('pf-cnpj').value=fCnpj(conta.cnpj||'');$('pf-tel').value=conta.telefone||'';$('pf-razao').value=conta.razao||'';$('m-perfil').textContent=''}
+  $('f-perfil').addEventListener('submit',function(e){e.preventDefault();var m=$('m-perfil');m.className='msg err';
+    var b={nome:$('pf-nome').value.trim(),cpf:so($('pf-cpf').value),cnpj:so($('pf-cnpj').value),telefone:$('pf-tel').value.trim(),razao:$('pf-razao').value.trim()};
+    if(b.cpf&&!cpfOk(b.cpf))return m.textContent='CPF inválido.';if(b.cnpj&&!cnpjOk(b.cnpj))return m.textContent='CNPJ inválido.';
+    api('/conta/perfil',{method:'POST',json:b}).then(function(r){if(r.erro)return m.textContent=r.erro;conta=r.conta;m.className='msg ok';m.textContent='Salvo.'})});
+  $('sair').onclick=function(){sair(false)};
+
+  // ---------- novo documento ----------
+  var novo=null, pdfDoc=null, mira=null;
+  function opPapeis(sel){return PAPEIS.map(function(p){return '<option'+(p===sel?' selected':'')+'>'+p+'</option>'}).join('')}
+  function abrirNovo(){mostrar('novo');if(novo)return;
+    novo={bytes:null,nome:'',sigs:[],posEu:null};
+    $('r-nome').value=conta.nome||'';$('r-cnpj').value=fCnpj(conta.cnpj||'');$('r-razao').value=conta.razao||'';
+    $('r-papel').innerHTML=opPapeis('Contratada');$('n-titulo').value='';$('n-msg').value='';$('m-novo').textContent='';
+    $('arq-ok').classList.add('hidden');$('drop').classList.remove('hidden');$('achados').innerHTML='';$('achados-box').classList.add('hidden');
+    $('pags').innerHTML='<div class="load" style="padding:16px">Escolha o PDF no passo 1.</div>';
+    addSig();renderSigs()}
+  mascara($('r-cnpj'),fCnpj);
+  $('r-cnpj').addEventListener('input',function(){buscaCnpj(this.value,function(r){if(r&&!$('r-razao').value)$('r-razao').value=r})});
+  $('r-assina').onchange=function(){$('r-papel-box').classList.toggle('hidden',!this.checked);renderChips()};
+  $('drop').onclick=function(){$('arq').click()};
+  ['dragover','dragenter'].forEach(function(ev){$('drop').addEventListener(ev,function(e){e.preventDefault();$('drop').classList.add('on')})});
+  ['dragleave','drop'].forEach(function(ev){$('drop').addEventListener(ev,function(e){e.preventDefault();$('drop').classList.remove('on')})});
+  $('drop').addEventListener('drop',function(e){if(e.dataTransfer.files[0])lerArquivo(e.dataTransfer.files[0])});
+  $('arq').onchange=function(){if(this.files[0])lerArquivo(this.files[0]);this.value=''};
+  $('trocar').onclick=function(){$('arq').click()};
+  function lerArquivo(f){var m=$('m-novo');m.textContent='';
+    if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'){alert('Escolha um arquivo PDF.');return}
+    if(f.size>10*1024*1024){alert('O PDF passa de 10 MB. Reduza o arquivo e tente de novo.');return}
+    var fr=new FileReader();fr.onload=function(){novo.bytes=new Uint8Array(fr.result);novo.nome=f.name;
+      $('n-titulo').value=f.name.replace(/\.pdf$/i,'').replace(/[_-]+/g,' ').trim();
+      $('drop').classList.add('hidden');$('arq-ok').classList.remove('hidden');
+      novo.sigs.forEach(function(s){s.pos=null});novo.posEu=null;carregarPdf()};fr.readAsArrayBuffer(f)}
+  function carregarPdf(){if(!window.pdfjsLib){$('pags').innerHTML='<div class="load">Não consegui mostrar o PDF aqui, mas ele será enviado normalmente.</div>';return}
+    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    $('pags').innerHTML='<div class="load" style="padding:16px">Lendo o documento…</div>';
+    pdfjsLib.getDocument({data:novo.bytes.slice()}).promise.then(function(pdf){pdfDoc=pdf;$('pags').innerHTML='';
+      var w=$('pags').clientWidth-20,dpr=Math.min(window.devicePixelRatio||1,2),chain=Promise.resolve(),texto=[];
+      for(var i=1;i<=pdf.numPages;i++)(function(n){chain=chain.then(function(){return pdf.getPage(n).then(function(pg){
+        var v0=pg.getViewport({scale:1}),css=w/v0.width,v=pg.getViewport({scale:css*dpr});
+        var box=document.createElement('div');box.className='pg';box.dataset.p=n-1;
+        var c=document.createElement('canvas');c.width=v.width;c.height=v.height;box.appendChild(c);
+        var num=document.createElement('div');num.className='num';num.textContent='Pág. '+n;box.appendChild(num);
+        box._vp=pg.getViewport({scale:css});$('pags').appendChild(box);
+        box.addEventListener('click',function(e){if(!mira)return;var r=box.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
+          var p=box._vp.convertToPdfPoint(px,py),W=160,Hh=40,pv=box._vp.viewBox;
+          var x=Math.max(pv[0],Math.min(p[0]-W/2,pv[2]-W)),y=Math.max(pv[1],Math.min(p[1]-Hh/2,pv[3]-Hh));
+          var pos={page:n-1,x:+x.toFixed(1),y:+y.toFixed(1),w:W,h:Hh};
+          if(mira==='eu')novo.posEu=pos;else{var s=novo.sigs.find(function(s){return s.id===mira});if(s)s.pos=pos}
+          mira=null;desenharMarcas();renderChips()});
+        return Promise.all([pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise,pg.getTextContent().then(function(tc){texto.push(tc.items.map(function(it){return it.str}).join(' '))})]);})})})(i);
+      chain.then(function(){desenharMarcas();acharDados(texto.join(' \n '))});
+    }).catch(function(){$('pags').innerHTML='<div class="load">Não consegui ler este PDF. Ele pode estar protegido por senha.</div>'})}
+  function desenharMarcas(){Array.prototype.forEach.call(document.querySelectorAll('.mk'),function(x){x.remove()});
+    var todos=[];if($('r-assina').checked&&novo.posEu)todos.push({nome:$('r-nome').value||'Você',pos:novo.posEu});
+    novo.sigs.forEach(function(s){if(s.pos)todos.push({nome:s.nome||'Pessoa',pos:s.pos})});
+    todos.forEach(function(t){var box=document.querySelector('.pg[data-p="'+t.pos.page+'"]');if(!box)return;
+      var a=box._vp.convertToViewportPoint(t.pos.x,t.pos.y+t.pos.h),b=box._vp.convertToViewportPoint(t.pos.x+t.pos.w,t.pos.y);
+      var mk=document.createElement('div');mk.className='mk';mk.textContent='Assinatura · '+t.nome;
+      mk.style.left=Math.min(a[0],b[0])+'px';mk.style.top=Math.min(a[1],b[1])+'px';mk.style.width=Math.abs(b[0]-a[0])+'px';mk.style.height=Math.abs(b[1]-a[1])+'px';box.appendChild(mk)})}
+  function renderChips(){var l=[];if($('r-assina').checked)l.push({id:'eu',nome:($('r-nome').value||'Você').split(' ')[0]+' (você)',pos:novo.posEu});
+    novo.sigs.forEach(function(s,i){l.push({id:s.id,nome:(s.nome||'Pessoa '+(i+1)).split(' ')[0],pos:s.pos})});
+    $('poschips').innerHTML=l.map(function(c){return '<button type="button" data-id="'+c.id+'" class="'+(mira===c.id?'on':'')+'">'+(c.pos?'<span class="ok">✓</span> ':'')+esc(c.nome)+'</button>'}).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('#poschips button'),function(b){b.onclick=function(){
+      if(!pdfDoc){alert('Escolha o PDF no passo 1 primeiro.');return}mira=mira===b.dataset.id?null:b.dataset.id;renderChips();
+      document.querySelectorAll('.pg').forEach(function(p){p.classList.toggle('mira',!!mira)})}});
+    document.querySelectorAll('.pg').forEach(function(p){p.classList.toggle('mira',!!mira)})}
+  function acharDados(t){var achados=[],vistos={},rc=so($('r-cnpj').value);
+    (t.match(/\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}/g)||[]).forEach(function(c){var d=so(c);if(cnpjOk(d)&&!vistos[d]&&d!==rc){vistos[d]=1;achados.push({tipo:'cnpj',v:d})}});
+    if(!achados.length)return;$('achados-box').classList.remove('hidden');
+    $('achados').innerHTML=achados.map(function(a){return '<button type="button" class="achado" data-v="'+a.v+'">CNPJ '+fCnpj(a.v)+'<small id="ac-'+a.v+'">consultando…</small></button>'}).join('');
+    achados.forEach(function(a){buscaCnpj(a.v,function(r){var el=$('ac-'+a.v);if(el)el.textContent=r||'empresa'});setTimeout(function(){var el=$('ac-'+a.v);if(el&&el.textContent==='consultando…')el.textContent='empresa'},6000)});
+    Array.prototype.forEach.call(document.querySelectorAll('.achado'),function(b){b.onclick=function(){var d=b.dataset.v;
+      var vazio=novo.sigs.find(function(s){return !s.nome&&!s.cnpj});var s=vazio||addSig();
+      s.tipo='PJ';s.cnpj=d;s.empresa=cacheCnpj[d]||'';s.papel=s.papel||'Contratante';renderSigs();b.remove();
+      var el=document.querySelector('[data-sid="'+s.id+'"] [data-f="nome"]');if(el)el.focus()}})}
+  var seq=0;
+  function addSig(){var s={id:'s'+(++seq),nome:'',papel:'Contratante',tipo:'PF',cnpj:'',empresa:'',contato:'',pos:null};novo.sigs.push(s);return s}
+  $('add-sig').onclick=function(){addSig();renderSigs()};
+  function renderSigs(){$('sigs').innerHTML=novo.sigs.map(function(s,i){return '<div class="sigc" data-sid="'+s.id+'">'+
+      '<div class="cab"><b>Pessoa '+(i+1)+'</b>'+(novo.sigs.length>1?'<button type="button" class="lnk mu" data-rm="'+s.id+'">Remover</button>':'')+'</div>'+
+      '<div class="grid2"><div class="campo"><label>Nome completo</label><input data-f="nome" value="'+esc(s.nome)+'"></div>'+
+      '<div class="campo"><label>Assina como</label><select data-f="papel">'+opPapeis(s.papel)+'</select></div></div>'+
+      '<label>Assina</label><div class="seg"><button type="button" data-tipo="PF" class="'+(s.tipo==='PF'?'on':'')+'">Como pessoa física</button><button type="button" data-tipo="PJ" class="'+(s.tipo==='PJ'?'on':'')+'">Por uma empresa</button></div>'+
+      (s.tipo==='PJ'?'<div class="grid2"><div class="campo"><label>CNPJ da empresa</label><input data-f="cnpj" inputmode="numeric" value="'+esc(fCnpj(s.cnpj))+'"></div><div class="campo"><label>Razão social</label><input data-f="empresa" value="'+esc(s.empresa)+'"></div></div>':'')+
+      '<label>WhatsApp ou e-mail <span style="color:var(--mu);font-weight:500">(para enviar o link)</span></label><input data-f="contato" value="'+esc(s.contato)+'" placeholder="(11) 99999-9999">'+
+      '</div>'}).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('.sigc'),function(el){var s=novo.sigs.find(function(x){return x.id===el.dataset.sid});
+      el.querySelectorAll('[data-f]').forEach(function(inp){inp.addEventListener('input',function(){var f=inp.dataset.f;
+        if(f==='cnpj'){inp.value=fCnpj(inp.value);s.cnpj=so(inp.value);buscaCnpj(s.cnpj,function(r){if(r&&!s.empresa){s.empresa=r;var e=el.querySelector('[data-f="empresa"]');if(e)e.value=r}})}
+        else s[f]=inp.value;if(f==='nome'){renderChips();desenharMarcas()}});if(inp.tagName==='SELECT')inp.addEventListener('change',function(){s.papel=inp.value})});
+      el.querySelectorAll('[data-tipo]').forEach(function(b){b.onclick=function(){s.tipo=b.dataset.tipo;renderSigs()}});
+      var rm=el.querySelector('[data-rm]');if(rm)rm.onclick=function(){novo.sigs=novo.sigs.filter(function(x){return x!==s});renderSigs();desenharMarcas()}});
+    renderChips()}
+  function b64(u8){var s='';for(var i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
+  $('enviar').onclick=function(){var m=$('m-novo');m.textContent='';
+    if(!novo.bytes)return m.textContent='Escolha o PDF no passo 1.';
+    var titulo=$('n-titulo').value.trim();if(!titulo)return m.textContent='Dê um nome ao documento.';
+    var rem={nome:$('r-nome').value.trim(),cnpj:so($('r-cnpj').value),razao:$('r-razao').value.trim()};
+    if(rem.nome.split(/\s+/).length<2)return m.textContent='Passo 2: preencha seu nome completo.';
+    if(rem.cnpj&&!cnpjOk(rem.cnpj))return m.textContent='Passo 2: o CNPJ da sua empresa é inválido.';
+    var lista=[];
+    if($('r-assina').checked)lista.push({nome:rem.nome,papel:$('r-papel').value,tipo:rem.cnpj?'PJ':'PF',cnpj:rem.cnpj,empresa:rem.razao,contato:conta.telefone||conta.email,eh_remetente:true,pos:novo.posEu});
+    for(var i=0;i<novo.sigs.length;i++){var s=novo.sigs[i];
+      if(!s.nome.trim()&&!s.cnpj)continue;
+      if(s.nome.trim().split(/\s+/).length<2)return m.textContent='Passo 3, pessoa '+(i+1)+': digite o nome completo.';
+      if(s.tipo==='PJ'&&s.cnpj&&!cnpjOk(s.cnpj))return m.textContent='Passo 3, pessoa '+(i+1)+': CNPJ inválido.';
+      lista.push({nome:s.nome.trim(),papel:s.papel,tipo:s.tipo,cnpj:s.cnpj,empresa:s.empresa,contato:s.contato,pos:s.pos})}
+    if(!lista.length)return m.textContent='Adicione pelo menos uma pessoa para assinar.';
+    var b=$('enviar');b.disabled=true;b.textContent='Enviando…';
+    api('/docs',{method:'POST',json:{titulo:titulo,arquivo_nome:novo.nome,pdf:b64(novo.bytes),remetente:rem,mensagem:$('n-msg').value.trim(),signatarios:lista}})
+    .then(function(r){b.disabled=false;b.textContent='Gerar links de assinatura';if(r.erro)return m.textContent=r.erro;
+      novo=null;pdfDoc=null;recemCriado=r.id;location.hash='doc/'+r.id})
+    .catch(function(){b.disabled=false;b.textContent='Gerar links de assinatura';m.textContent='Sem conexão. Tente de novo.'})};
+
+  // ---------- detalhe ----------
+  var recemCriado=null;
+  var EVT={criado:'Documento enviado',visualizou:'abriu o documento',assinou:'assinou',cancelado:'Documento cancelado'};
+  function abrirDoc(id){mostrar('doc');$('d-tit').textContent='Carregando…';$('d-sub').textContent='';$('d-sigs').innerHTML='';$('d-ev').innerHTML='';$('d-acoes').innerHTML='';
+    var aviso=$('d-novo');aviso.classList.add('hidden');
+    api('/docs/'+id).then(function(r){if(r.erro){$('d-tit').textContent=r.erro;return}
+      var d=r.doc,st=ST[d.status]||[d.status,''],n=r.signatarios.filter(function(s){return s.status==='assinado'}).length;
+      $('d-tit').textContent=d.titulo;$('d-sub').innerHTML='<span class="chip '+st[1]+'">'+st[0]+'</span> &nbsp;'+n+' de '+r.signatarios.length+' assinaram · enviado em '+dt(d.criado_em);
+      if(recemCriado===id){aviso.classList.remove('hidden');aviso.innerHTML='<h2>Links prontos ✓</h2><p class="sub" style="margin:0">Mande cada link para a pessoa certa. O link é pessoal: quem abrir, assina por aquela pessoa.</p>';recemCriado=null}
+      $('d-sigs').innerHTML=r.signatarios.map(function(s,i){var ok=s.status==='assinado',link=linkDe(s.token);
+        var info=esc(s.papel)+(s.tipo==='PJ'&&s.empresa?' · '+esc(s.empresa):'')+(ok?' · assinou em '+dt(s.assinado_em):(s.visualizado_em?' · abriu em '+dt(s.visualizado_em):' · ainda não abriu'));
+        var ac=ok?'<span class="chip ok">Assinado</span>':(d.status==='cancelado'?'<span class="chip can">Cancelado</span>':
+          (s.eh_remetente?'<a class="btn peq" href="'+esc(link)+'" target="_blank" rel="noopener">Assinar agora</a>':'<a class="btn zap peq" href="'+esc(zap(s.nome,s.contato,d.titulo,link))+'" target="_blank" rel="noopener">WhatsApp</a>')+
+          '<button type="button" class="btn sec peq" data-copy="'+esc(link)+'">Copiar link</button>');
+        return '<div class="link-row"><div><b>'+esc(s.nome)+(s.eh_remetente?' (você)':'')+'</b><small>'+info+'</small></div><div class="acoes">'+ac+'</div></div>'}).join('');
+      document.querySelectorAll('[data-copy]').forEach(function(b){b.onclick=function(){copiar(b.dataset.copy,b)}});
+      var acoes='';
+      if(d.status==='concluido')acoes+='<button class="btn" id="b-final" type="button">Baixar documento assinado</button>';
+      acoes+='<button class="btn sec" id="b-orig" type="button">Baixar original</button>';
+      if(d.status!=='concluido'&&d.status!=='cancelado')acoes+='<button class="btn sec" id="b-cancel" type="button">Cancelar documento</button>';
+      $('d-acoes').innerHTML=acoes;
+      var nomeArq=d.arquivo_nome||'documento.pdf';
+      if($('b-final'))$('b-final').onclick=function(){baixar('/docs/'+id+'/final',nomeArq.replace(/\.pdf$/i,'')+'_assinado.pdf',this)};
+      $('b-orig').onclick=function(){baixar('/docs/'+id+'/original',nomeArq,this)};
+      if($('b-cancel'))$('b-cancel').onclick=function(){if(!confirm('Cancelar este documento? Os links param de funcionar e ninguém mais consegue assinar.'))return;
+        api('/docs/'+id+'/cancelar',{method:'POST',json:{}}).then(function(x){if(x.erro)alert(x.erro);abrirDoc(id)})};
+      var vistos={};
+      $('d-ev').innerHTML=r.eventos.filter(function(e){if(e.tipo!=='visualizou')return true;if(vistos[e.quem])return false;vistos[e.quem]=1;return true}).map(function(e){
+        return '<div class="ev">'+dt(e.criado_em)+' · '+(e.quem?'<b>'+esc(e.quem)+'</b> '+(EVT[e.tipo]||e.tipo):(EVT[e.tipo]||e.tipo))+'</div>'}).join('')||'<div class="ev">Sem eventos.</div>';
+      $('d-hash').textContent=d.sha256;
+      $('d-hashf').innerHTML=d.sha256_final?'<p class="sub" style="margin:10px 0 4px;font-size:13px">SHA-256 do assinado</p><div class="hash">'+esc(d.sha256_final)+'</div>':'';
+    })}
+
+  // ---------- início ----------
+  if(!ses){rotear()}else{api('/conta').then(function(r){if(r.conta){conta=r.conta}else{ses=null;try{localStorage.removeItem('v8assin_sessao')}catch(e){}}rotear()}).catch(function(){$('load').textContent='Sem conexão. Recarregue a página.'})}
+})();
+</script>
+</body>
+</html>

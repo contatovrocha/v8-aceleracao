@@ -28,6 +28,18 @@
 .dados dd{margin:0;overflow-wrap:anywhere}
 #doc{display:block;background:#fff;border-radius:10px;overflow:hidden;margin-top:14px}
 #doc canvas{display:block;width:100%;height:auto}
+#aviso{border-left:3px solid var(--or)}
+#aviso.ok{border-left-color:var(--ok)}
+#aviso p{margin:0;color:var(--mu)}
+#aviso h2{margin-bottom:4px}
+dialog{width:min(440px,calc(100vw - 32px));background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:14px;padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.72)}
+#arq{position:absolute;opacity:0;width:1px;height:1px;padding:0}
+.solta{display:block;margin:0 0 14px;border:2px dashed #3a3a42;border-radius:12px;padding:24px 14px;text-align:center;cursor:pointer;color:var(--mu);font-weight:500;overflow-wrap:anywhere}
+.solta b{display:block;color:var(--tx);font-size:16px}
+.solta img{display:block;max-width:100%;max-height:190px;margin:0 auto 10px;border-radius:8px}
+#arq:focus-visible+.solta{border-color:var(--or)}
+#fechar{margin-top:10px}
 @media(max-width:480px){.pix{grid-template-columns:1fr}#qr{margin:0 auto;order:2}.top .marca{display:inline}}
 </style>
 </head>
@@ -40,6 +52,8 @@
     <div class="cab"><span id="cliente" style="font-weight:600"></span><span id="chip" class="chip"></span></div>
     <h1 class="valor" id="valor"></h1>
     <p class="sub" id="sub"></p>
+
+    <section class="card hidden" id="aviso" role="status"><h2 id="avTit"></h2><p id="avTx"></p></section>
 
     <section class="card hidden" id="cardPix">
       <h2>Pagar com Pix</h2>
@@ -54,6 +68,12 @@
       <div class="hash" id="pixCod"></div>
     </section>
 
+    <section class="card hidden" id="cardInf">
+      <h2>Já pagou?</h2>
+      <p class="sub">Envie o comprovante para confirmarmos o pagamento.</p>
+      <button class="btn sec full" id="informar" type="button">Informar pagamento</button>
+    </section>
+
     <section class="card">
       <h2 id="notaTit"></h2>
       <div class="dois"><a class="btn sec" id="ver" target="_blank" rel="noopener">Ver nota</a><a class="btn sec" id="baixar">Baixar PDF</a></div>
@@ -66,6 +86,16 @@
     </section>
   </main>
 </div>
+<dialog id="dlg" aria-labelledby="dlgTit">
+  <h2 id="dlgTit">Informar pagamento</h2>
+  <form id="form">
+    <input type="file" id="arq" accept="image/png,image/jpeg,image/webp,application/pdf">
+    <label class="solta" for="arq" id="solta"><b>Escolher comprovante</b>Foto, print ou PDF de até 8 MB</label>
+    <button class="btn full" id="enviar" type="submit">Enviar comprovante</button>
+    <div class="msg err" id="msg" role="alert"></div>
+    <button class="btn sec full" id="fechar" type="button">Cancelar</button>
+  </form>
+</dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="qrcode.js"></script>
 <script>
@@ -77,11 +107,40 @@
   function dia(iso){return new Date(iso).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'})}
   function dado(k,v){if(!v)return;var d=document.createElement('div'),a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;d.append(a,b);$('dados').append(d)}
   if(!T){falha('Este link está incompleto. Peça um novo link à V8.');return}
+  function estado(s){
+    var a={em_conferencia:['Comprovante recebido','Vamos conferir e confirmar o pagamento nesta página. Não precisa pagar de novo.'],comprovante_ok:['Comprovante confirmado','Os dados conferem com esta cobrança. Obrigado!']}[s];
+    $('cardInf').classList.toggle('hidden',s!=='aberta'&&s!=='em_conferencia');
+    $('informar').textContent=s==='em_conferencia'?'Enviar outro comprovante':'Informar pagamento';
+    $('aviso').classList.toggle('hidden',!a);$('aviso').classList.toggle('ok',s==='comprovante_ok');
+    if(!a)return;
+    $('avTit').textContent=a[0];$('avTx').textContent=a[1];$('cardPix').classList.add('hidden');
+    $('chip').className='chip '+(s==='comprovante_ok'?'ok':'parc');$('chip').textContent=s==='comprovante_ok'?'Comprovante confirmado':'Em conferência';
+  }
+  var vazio=$('solta').innerHTML,ocupado=false;
+  function limpa(){$('form').reset();$('solta').innerHTML=vazio;$('msg').textContent=''}
+  $('informar').onclick=function(){limpa();$('dlg').showModal()};
+  $('fechar').onclick=function(){$('dlg').close()};
+  $('dlg').addEventListener('cancel',function(e){if(ocupado)e.preventDefault()});
+  $('arq').onchange=function(){
+    var f=this.files[0];$('msg').textContent='';$('solta').innerHTML=vazio;if(!f)return;
+    var b=document.createElement('b');b.textContent=f.name;$('solta').replaceChildren(b,'Toque para trocar');
+    if(/^image\//.test(f.type)){var i=new Image();i.alt='';i.src=URL.createObjectURL(f);$('solta').prepend(i)}
+  };
+  $('form').onsubmit=function(e){
+    e.preventDefault();var f=$('arq').files[0],m=$('msg');
+    if(!f)return m.textContent='Escolha o comprovante primeiro.';
+    if(f.size>8*1024*1024)return m.textContent='O arquivo passa de 8 MB. Envie um print.';
+    m.textContent='';ocupado=true;$('enviar').disabled=$('fechar').disabled=$('arq').disabled=true;$('enviar').textContent='Conferindo comprovante…';
+    fetch(API+'?t='+encodeURIComponent(T),{method:'POST',headers:{'Content-Type':f.type||'application/octet-stream'},body:f}).then(function(r){return r.json()}).then(function(r){
+      if(r.erro){m.textContent=r.erro;return}
+      $('dlg').close();estado(r.status);window.scrollTo({top:0,behavior:'smooth'});
+    }).catch(function(){m.textContent='Não foi possível enviar. Tente de novo.'}).then(function(){ocupado=false;$('enviar').disabled=$('fechar').disabled=$('arq').disabled=false;$('enviar').textContent='Enviar comprovante'});
+  };
   var pdf=API+'?t='+encodeURIComponent(T)+'&pdf=1';
 
   fetch(API+'?t='+encodeURIComponent(T)).then(function(r){return r.json()}).then(function(r){
     if(r.erro)return falha(r.erro);
-    var st={aberta:['Aguardando pagamento','parc'],paga:['Pago','ok'],cancelada:['Cancelada','can']}[r.status];
+    var st={aberta:['Aguardando pagamento','parc'],em_conferencia:['Em conferência','parc'],comprovante_ok:['Comprovante confirmado','ok'],paga:['Pago','ok'],cancelada:['Cancelada','can']}[r.status];
     $('cliente').textContent=r.cliente;
     $('chip').textContent=st[0];$('chip').classList.add(st[1]);
     $('valor').textContent=r.valor.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -99,6 +158,7 @@
           var s=getSelection(),g=document.createRange();g.selectNodeContents($('pixCod'));s.removeAllRanges();s.addRange(g);
           b.textContent=document.execCommand('copy')?'Código copiado':'Copie o código abaixo'}).then(function(){setTimeout(function(){b.textContent='Copiar código Pix'},2500)})};
     }
+    estado(r.status);
     $('load').classList.add('hidden');$('app').classList.remove('hidden');
     if(window.pdfjsLib){
       pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
